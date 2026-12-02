@@ -63,3 +63,9 @@ Compile-check time and message overhead. Pin workload, toolchain, source and env
 2. Real guest integration; bounded resources and relevant concurrency tests.
 3. Property tests and formal checks, then applicable backend parity and measured AOT/zero-guest-GC qualification. Mark unsupported and NOT_EXECUTED explicitly; never substitute host-only evidence.
 <!-- /atto-poc-implementation-v2 -->
+
+## Executable foundation (qualification pending)
+
+Runtime finite request/reply protocol admission with explicit client/server endpoints and ordered request, response, close. Reject wrong role, message and duplicate close. Not static linear session typing or transport.
+
+Pinned Java guest and independent SMT qualification. Not native AOT evidence.

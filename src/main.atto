@@ -1,0 +1,40 @@
+// Protocol steps: client request 0, server reply 1, client close 2.
+fnc advance(int phase,int role,int message): int {
+  if phase == 0 && role == 0 && message == 0; do return 1; fi
+  if phase == 1 && role == 1 && message == 1; do return 2; fi
+  if phase == 2 && role == 0 && message == 2; do return 3; fi
+  return phase;
+}
+fnc check(bool ok,String scenario): void {
+  if !ok; do rt fail(scenario); fi
+}
+fnc exercise(): void {
+  let int phase = 0;
+  let int cases = 0;
+  while phase <= 3; do
+    let int role = -1;
+    while role <= 2; do
+      let int message = -1;
+      while message <= 3; do
+        val next = advance(phase+0,role+0,message+0);
+        val allowed = (phase == 0 && role == 0 && message == 0) || (phase == 1 && role == 1 && message == 1) || (phase == 2 && role == 0 && message == 2);
+        if allowed; do
+          check(next == phase+1, "accepted step");
+        else
+          check(next == phase, "rejection atomic");
+        fi
+        cases = cases+1;
+        message = message+1;
+      done
+      role = role+1;
+    done
+    phase = phase+1;
+  done
+  check(cases == 80, "enumeration");
+  check(advance(advance(advance(0,0,0),1,1),0,2) == 3, "valid protocol");
+  check(advance(3,0,2) == 3 && advance(0,1,1) == 0, "duplicate close and early reply");
+}
+pub fnc main(): void {
+  exercise();
+  stdio.stdout.println("PASS session-types");
+}

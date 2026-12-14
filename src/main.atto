@@ -8,6 +8,42 @@ fnc advance(int phase,int role,int message): int {
 fnc check(bool ok,String scenario): void {
   if !ok; do rt fail(scenario); fi
 }
+// Independent phase table; exhaustive three-event histories in the actual guest.
+fnc expected_step(int phase,int role,int message): int {
+  if phase == 3; do return 3; fi
+  if phase == message && role == phase % 2; do return phase+1; fi
+  return phase;
+}
+fnc histories(): void {
+  let int a = 0;
+  let int cases = 0;
+  while a < 20; do
+    let int b = 0;
+    while b < 20; do
+      let int c = 0;
+      while c < 20; do
+        val ar = a / 5 - 1;
+        val am = a % 5 - 1;
+        val br = b / 5 - 1;
+        val bm = b % 5 - 1;
+        val cr = c / 5 - 1;
+        val cm = c % 5 - 1;
+        val first = advance(0,ar,am);
+        val second = advance(first,br,bm);
+        val third = advance(second,cr,cm);
+        val e1 = expected_step(0,ar,am);
+        val e2 = expected_step(e1,br,bm);
+        val e3 = expected_step(e2,cr,cm);
+        check(first == e1 && second == e2 && third == e3, "protocol history oracle");
+        cases = cases+1;
+        c = c+1;
+      done
+      b = b+1;
+    done
+    a = a+1;
+  done
+  check(cases == 8000, "full history inventory");
+}
 fnc exercise(): void {
   let int phase = 0;
   let int cases = 0;
@@ -36,5 +72,6 @@ fnc exercise(): void {
 }
 pub fnc main(): void {
   exercise();
+  histories();
   stdio.stdout.println("PASS session-types");
 }

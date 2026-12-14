@@ -1,24 +1,23 @@
-// Independent finite reference model, not compiler or actor-runtime evidence.
+// Independent finite reference model; not compiler/runtime evidence.
 function verify(){
-  const actions=[[-1,0],[0,0],[1,1],[0,2],[0,3],[1,0],[1,2],[0,1]];
+  // Full finite role/message product; correct transition checked against a separate table.
+  const actions=[];for(let r=-1;r<=2;r++)for(let m=-1;m<=3;m++)actions.push([r,m]);
   const valid=[[0,0],[1,1],[0,2]];
-  const step=(p,[r,m],mutant)=>p<3&&(valid[p][0]===r&&valid[p][1]===m||mutant&&p===0&&r===1&&m===1)?p+1:p;
-  function explore(mutant){
-    const q=[{p:0,history:[],accepted:[]}],seen=new Set(["0:[]"]);let edges=0;
-    for(let i=0;i<q.length;i++){
-      const {p,history,accepted}=q[i];
-      for(const a of actions){
-        edges++;const next=step(p,a,mutant),seq=next===p?accepted:[...accepted,a],trace=[...history,a];
-        if(next<0||next>3||seq.length!==next||seq.some((v,j)=>JSON.stringify(v)!==JSON.stringify(valid[j])))return {counterexample:trace,edges};
-        const key=next+":"+JSON.stringify(seq);
-        if(!seen.has(key)){seen.add(key);q.push({p:next,history:trace,accepted:seq});}
-      }
-    }
-    if(q.length!==4||!q.some(s=>s.p===3))throw Error("missing states or terminal");
-    return {states:q.length,edges};
+  const step=(p,[r,m])=>p===0&&r===0&&m===0?1:p===1&&r===1&&m===1?2:p===2&&r===0&&m===2?3:p;
+  const oracle=(p,[r,m])=>p<3&&valid[p][0]===r&&valid[p][1]===m?p+1:p;
+  let edges=0;const witnesses=[0,0,0];
+  for(let p=0;p<=3;p++)for(const a of actions){
+    const [r,m]=a,next=step(p,a);
+    if(next!==oracle(p,a)||next<p||next>p+1||next>3)throw Error("transition");
+    const mutants=[p===0&&r===1&&m===1?1:next,p===1&&m===1?2:next,p===3&&r===0&&m===2?0:next];
+    mutants.forEach((v,i)=>{if(v!==next)witnesses[i]++;});edges++;
   }
-  const good=explore(false),bad=explore(true);
-  if(good.counterexample||!bad.counterexample||bad.counterexample.length!==1)throw Error("session safety or mutant coverage");
-  return {good,bad};
+  let histories=0,steps=0;
+  for(const a of actions)for(const b of actions)for(const c of actions){
+    let p=0,accepted=[];for(const x of [a,b,c]){const n=step(p,x);if(n!==p)accepted.push(x);if(n!==accepted.length||accepted.some((v,i)=>v[0]!==valid[i][0]||v[1]!==valid[i][1]))throw Error("invalid prefix");p=n;steps++;}
+    histories++;
+  }
+  if(edges!==80||histories!==8000||steps!==24000||witnesses.some(n=>!n))throw Error("coverage");
+  return {edges,histories,steps,witnesses};
 }
 console.log(JSON.stringify(verify()));

@@ -8,6 +8,45 @@ fnc advance(int phase,int role,int message): int {
 fnc check(bool ok,String scenario): void {
   if !ok; do rt fail(scenario); fi
 }
+// Independent phase table; exhaustive three-event histories in the actual guest.
+fnc expected_step(int phase,int role,int message): int {
+  if phase == 3; do return 3; fi
+  val expectedRole = (phase == 1);
+  if phase == message && ((expectedRole && role == 1) || (!expectedRole && role == 0)); do return phase+1; fi
+  return phase;
+}
+fnc histories(): void {
+  let mut Array<int> roles = [-1,-1,-1,-1,-1,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2];
+  let mut Array<int> messages = [-1,0,1,2,3,-1,0,1,2,3,-1,0,1,2,3,-1,0,1,2,3];
+  let int a = 0;
+  let int cases = 0;
+  while a < 20; do
+    let int b = 0;
+    while b < 20; do
+      let int c = 0;
+      while c < 20; do
+        val ar = roles.get(a+0);
+        val am = messages.get(a+0);
+        val br = roles.get(b+0);
+        val bm = messages.get(b+0);
+        val cr = roles.get(c+0);
+        val cm = messages.get(c+0);
+        val first = advance(0,ar+0,am+0);
+        val second = advance(first+0,br+0,bm+0);
+        val third = advance(second+0,cr+0,cm+0);
+        val e1 = expected_step(0,ar+0,am+0);
+        val e2 = expected_step(e1+0,br+0,bm+0);
+        val e3 = expected_step(e2+0,cr+0,cm+0);
+        check(first == e1 && second == e2 && third == e3, "protocol history oracle");
+        cases = cases+1;
+        c = c+1;
+      done
+      b = b+1;
+    done
+    a = a+1;
+  done
+  check(cases == 8000, "full history inventory");
+}
 fnc exercise(): void {
   let int phase = 0;
   let int cases = 0;
@@ -36,5 +75,6 @@ fnc exercise(): void {
 }
 pub fnc main(): void {
   exercise();
+  histories();
   stdio.stdout.println("PASS session-types");
 }

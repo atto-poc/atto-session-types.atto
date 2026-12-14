@@ -31,12 +31,12 @@ fnc histories(): void {
         val bm = messages.get(b+0);
         val cr = roles.get(c+0);
         val cm = messages.get(c+0);
-        val first = advance(0,ar,am);
-        val second = advance(first,br,bm);
-        val third = advance(second,cr,cm);
-        val e1 = expected_step(0,ar,am);
-        val e2 = expected_step(e1,br,bm);
-        val e3 = expected_step(e2,cr,cm);
+        val first = advance(0,ar+0,am+0);
+        val second = advance(first+0,br+0,bm+0);
+        val third = advance(second+0,cr+0,cm+0);
+        val e1 = expected_step(0,ar+0,am+0);
+        val e2 = expected_step(e1+0,br+0,bm+0);
+        val e3 = expected_step(e2+0,cr+0,cm+0);
         check(first == e1 && second == e2 && third == e3, "protocol history oracle");
         cases = cases+1;
         c = c+1;
